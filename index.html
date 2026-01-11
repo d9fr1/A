@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#09090b">
+    
+    <link rel="manifest" href="manifest.json">
+
+    <title> انصم الينا |  چاي وسادس</title>
+    
+    <link rel="preconnect" href="https://d9fr1.github.io/-/#video">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.js"></script>
+    <script src="https://assets.mediadelivery.net/hls/1.6.6/hls.min.js"></script>
+    <script src="https://assets.mediadelivery.net/plyr/3.7.8.4-bn/plyr.polyfilled.min.js"></script>
+    
+    <style>
+        :root {
+            /* --- Brand Colors --- */
+            --primary: #6366f1;
+            --primary-dark: #4338ca;
+            --primary-soft: #e0e7ff;
+            --accent: #ec4899;
+            --yt-red: #ff0000;
+            --success-grad: linear-gradient(135deg, #34d399 0%, #059669 100%);
+
+            /* --- Backgrounds --- */
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            --bg-glass-heavy: rgba(255, 255, 255, 0.95);
+            
+            /* --- Text --- */
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+
+            /* --- Dimensions --- */
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --header-h: 70px;
+            
+            /* --- Shadows --- */
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.2);
+            --shadow-success: 0 4px 15px rgba(16, 185, 129, 0.4);
+            
+            /* --- Fonts --- */
+            --font-body: 'Cairo', sans-serif;
+            --font-head: 'Tajawal', sans-serif;
+
+             /* --- Gradients --- */
+             --grad-26: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+             --grad-25: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+             --grad-gold: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+             --grad-rose: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+             
+             --plyr-color-main: #ec4899;
+        }
+
+        [data-theme="dark"] {
+            --primary: #818cf8;
+            --primary-soft: #1e1b4b;
+            --bg-body: #020617;
+            --bg-surface: #0f172a;
+            --bg-glass: rgba(15, 23, 42, 0.85);
+            --bg-glass-heavy: rgba(15, 23, 42, 0.95);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- Reset & Base --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; outline: none; }
+        
+        html, body {
+            height: 100%;
+            overscroll-behavior-y: none;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100dvh;
+            padding-top: calc(var(--header-h) + 20px + env(safe-area-inset-top));
+            padding-bottom: env(safe-area-inset-bottom);
+            transition: background 0.3s, color 0.3s;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.05) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        /* --- Animations --- */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes toastSlide { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        @keyframes popCheck {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- New Pulse Animation for Live User --- */
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .animate-enter { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* --- Components --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; width: 100%; }
+
+        /* Header */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; 
+            height: calc(var(--header-h) + env(safe-area-inset-top));
+            padding-top: env(safe-area-inset-top);
+            background: var(--bg-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); z-index: 1000;
+            display: flex; align-items: center;
+        }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        
+        .logo-section { display: flex; align-items: center; gap: 1rem; }
+        .logo {
+            font-family: var(--font-head); font-weight: 800; font-size: 1.5rem;
+            display: flex; align-items: center; gap: 0.8rem; color: var(--text-main); cursor: pointer;
+        }
+        .logo-icon {
+            width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; border-radius: 10px; display: grid; place-items: center; font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+        }
+
+        /* --- Live Users Badge --- */
+        .live-user-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(16, 185, 129, 0.1); color: #10b981;
+            padding: 6px 12px; border-radius: 20px;
+            font-size: 0.85rem; font-weight: 700; font-family: var(--font-head);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            transition: 0.3s;
+            opacity: 0; transform: scale(0.9); /* Hidden by default until JS loads */
+        }
+        .live-user-badge.visible { opacity: 1; transform: scale(1); }
+        .pulse-dot {
+            width: 8px; height: 8px; background: #10b981;
+            border-radius: 50%; box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+            animation: pulse-green 2s infinite;
+        }
+
+        .btn-icon {
+            width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--bg-surface); color: var(--text-main); display: grid; place-items: center;
+            cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-icon:hover {
+            border-color: var(--primary); color: var(--primary);
+            background: var(--primary-soft); transform: translateY(-2px);
+        }
+        
+        .btn-icon.install-highlight {
+            border-color: var(--accent); color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+
+        /* Search */
+        .search-wrapper { position: relative; flex: 1; max-width: 450px; margin: 0 1.5rem; }
+        .search-input {
+            width: 100%; height: 44px; border-radius: 22px; border: 1px solid var(--border);
+            padding: 0 3rem 0 1.2rem; background: var(--bg-surface); color: var(--text-main);
+            font-family: inherit; transition: 0.3s; font-size: 16px;
+        }
+        .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+
+        /* --- تصميم العداد --- */
+        .h-countdown-card {
+            background: var(--grad-26);
+            border-radius: var(--radius-lg);
+            padding: 15px 25px;
+            margin: 0 auto 2.5rem;
+            max-width: 550px;
+            color: white;
+            box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .h-countdown-card::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg); pointer-events: none;
+        }
+        .h-countdown-info { text-align: right; flex-shrink: 0; z-index: 2; }
+        .h-countdown-info h4 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .h-countdown-info p { font-size: 0.75rem; opacity: 0.8; font-weight: 600; }
+        
+        .h-timer-box { display: flex; gap: 10px; flex: 1; justify-content: flex-end; z-index: 2; }
+        .h-timer-seg { 
+            background: rgba(255,255,255,0.15); 
+            padding: 6px 10px; 
+            border-radius: 10px; 
+            min-width: 50px; 
+            text-align: center; 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .h-timer-val { display: block; font-size: 1.4rem; font-weight: 900; font-family: monospace; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .h-timer-lbl { display: block; font-size: 0.6rem; font-weight: 700; margin-top: 3px; opacity: 0.9; }
+
+        /* Cards */
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+        .card {
+            position: relative; height: 200px; border-radius: var(--radius-xl); overflow: hidden;
+            cursor: pointer; padding: 1.5rem; display: flex; flex-direction: column; justify-content: flex-end;
+            box-shadow: var(--shadow-lg); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card:active { transform: scale(0.98); }
+        .card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .card-bg { position: absolute; inset: 0; z-index: 1; transition: transform 0.6s; }
+        .card:hover .card-bg { transform: scale(1.15); }
+        .card-content { position: relative; z-index: 2; color: white; text-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .bg-26 { background: var(--grad-26); }
+        .bg-25 { background: var(--grad-25); }
+        .bg-gold { background: var(--grad-gold); }
+        .bg-rose { background: var(--grad-rose); }
+
+        /* List Items & Subjects */
+        .list-item {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface);
+            border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 0.8rem;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .list-item:hover { border-color: var(--primary); transform: translateX(-5px); box-shadow: var(--shadow-sm); }
+        .avatar { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; background: var(--border); border: 2px solid var(--bg-surface); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        /* --- Subject Color Badges --- */
+        .subj-badge {
+            padding: 4px 12px;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            font-family: var(--font-head);
+        }
+        .subj-math { background: linear-gradient(135deg, #1e3a8a, #3b82f6); box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); }
+        .subj-bio { background: linear-gradient(135deg, #065f46, #10b981); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
+        .subj-chem { background: linear-gradient(135deg, #581c87, #a855f7); box-shadow: 0 4px 10px rgba(168, 85, 247, 0.3); }
+        .subj-phy { background: linear-gradient(135deg, #312e81, #6366f1); box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3); }
+        .subj-lang { background: linear-gradient(135deg, #c2410c, #f97316); box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3); }
+        .subj-def { background: linear-gradient(135deg, #4b5563, #9ca3af); }
+
+
+        /* Accordion */
+        .accordion {
+            background: var(--bg-surface); border-radius: var(--radius-lg); margin-bottom: 1rem;
+            border: 1px solid var(--border); overflow: hidden; transition: all 0.3s ease;
+        }
+        .accordion.open { border-color: var(--primary); box-shadow: var(--shadow-glow); }
+        .accordion-head {
+            padding: 1.2rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            font-weight: 700; background: var(--bg-surface); transition: background 0.3s;
+            position: relative; z-index: 2;
+        }
+        .accordion.open .accordion-head { background: linear-gradient(to left, var(--bg-surface), var(--primary-soft)); color: var(--primary); }
+        .accordion-icon { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .accordion.open .accordion-icon { transform: rotate(180deg); }
+        .accordion-body {
+            display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1); background: var(--bg-surface);
+        }
+        .accordion.open .accordion-body { grid-template-rows: 1fr; }
+        .accordion-inner { overflow: hidden; opacity: 0; transform: translateY(-10px); transition: opacity 0.4s ease, transform 0.4s ease; }
+        .accordion.open .accordion-inner { opacity: 1; transform: translateY(0); border-top: 1px solid var(--border); }
+        
+        .lesson-row {
+            display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border);
+            transition: all 0.2s; position: relative; justify-content: space-between;
+        }
+        .lesson-row:last-child { border-bottom: none; }
+        .lesson-row:active { background: rgba(255,255,255,0.05); }
+        .lesson-row.active-playing { background: var(--bg-body); border-right: 4px solid var(--primary); }
+        .lesson-row.active-playing .lesson-name { color: var(--primary); font-weight: 800; }
+        .lesson-row.completed .lesson-name { text-decoration: line-through; color: var(--text-muted); opacity: 0.7; }
+        
+        .row-actions { display: flex; align-items: center; gap: 12px; }
+        
+        .action-btn-mini {
+            width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+            cursor: pointer; transition: 0.2s; color: var(--text-muted); border: 1px solid transparent;
+        }
+        .action-btn-mini:hover { background: var(--primary-soft); color: var(--primary); }
+        .action-btn-mini.fav.active { color: var(--accent); fill: var(--accent); animation: popCheck 0.3s ease; }
+        
+        .modern-checkbox {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: grid; place-items: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-surface);
+            color: transparent; 
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modern-checkbox:hover {
+            border-color: #10b981;
+            background: #ecfdf5;
+            transform: scale(1.05);
+        }
+
+        .modern-checkbox.active {
+            background: var(--success-grad);
+            border-color: transparent;
+            color: white;
+            box-shadow: var(--shadow-success);
+            animation: popCheck 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .modern-checkbox.active:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Video Area */
+        .video-container-wrapper {
+            position: relative; width: 100%; border-radius: var(--radius-lg); overflow: hidden;
+            box-shadow: var(--shadow-lg); background: #000; aspect-ratio: 16/9; z-index: 50;
+            transition: all 0.5s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+        .video-container-wrapper.expanded-mode {
+            position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100dvh !important;
+            z-index: 99999 !important; border-radius: 0 !important; margin: 0 !important; aspect-ratio: unset !important;
+            background: black;
+        }
+        .expand-btn {
+            display: flex; align-items: center; gap: 8px; background: var(--bg-surface); color: var(--text-main);
+            border: 1px solid var(--border); padding: 10px 20px; border-radius: 20px;
+            font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+            box-shadow: var(--shadow-sm);
+        }
+        .expand-btn:active { transform: scale(0.95); }
+        .expand-btn:hover { background: var(--primary); color: white; border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+
+        /* Notes Section */
+        .notes-area {
+            background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+            padding: 1.5rem; margin-top: 1.5rem; display: none;
+        }
+        .notes-area.visible { display: block; animation: slideUp 0.4s ease; }
+        .notes-input {
+            width: 100%; min-height: 100px; padding: 1rem; border-radius: var(--radius-md);
+            border: 1px solid var(--border); background: var(--bg-body); color: var(--text-main);
+            font-family: inherit; resize: vertical; margin-bottom: 10px;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 100000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+        }
+        .toast {
+            background: var(--bg-glass-heavy); backdrop-filter: blur(12px);
+            padding: 12px 24px; border-radius: 50px; box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+            animation: toastSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto; min-width: 300px; justify-content: center;
+        }
+        .toast.success { border-color: #10b981; color: #059669; }
+
+        /* Pomodoro */
+        .pomo-widget {
+            position: fixed; bottom: 30px; right: 30px; width: 320px;
+            background: var(--bg-glass-heavy); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 30px; padding: 20px;
+            box-shadow: var(--shadow-lg); z-index: 9999;
+            transform: translateY(150%); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .pomo-widget.active { transform: translateY(0); }
+        .pomo-header { display: flex; justify-content: space-between; width: 100%; align-items: center; margin-bottom: 15px; }
+        .pomo-title { font-weight: 800; font-family: var(--font-head); color: var(--primary); font-size: 1.1rem; }
+        .pomo-close { cursor: pointer; color: var(--text-muted); transition: 0.3s; }
+        .pomo-close:hover { color: var(--yt-red); transform: rotate(90deg); }
+        
+        .pomo-timer-container { position: relative; width: 180px; height: 180px; margin-bottom: 15px; }
+        .pomo-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+        .pomo-circle-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+        .pomo-circle-progress { 
+            fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round;
+            stroke-dasharray: 440; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.5s;
+        }
+        .pomo-time-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .pomo-time-display { font-size: 2.8rem; font-weight: 900; font-family: monospace; letter-spacing: -2px; }
+        .pomo-status-text { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+        
+        .pomo-controls { display: flex; gap: 10px; width: 100%; }
+        .pomo-btn { flex: 1; padding: 12px; border-radius: 15px; border: none; cursor: pointer; font-weight: 700; font-family: var(--font-head); transition: 0.3s; }
+        .pomo-btn.primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+        .pomo-btn.secondary { background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border); }
+        .iraqi-tip { font-size: 0.85rem; color: var(--text-muted); margin-top: 10px; background: rgba(99, 102, 241, 0.1); padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--primary); width: 100%; }
+        
+        .pomo-widget.break-mode .pomo-circle-progress { stroke: #10b981; }
+        .pomo-widget.break-mode .pomo-title { color: #10b981; }
+        .pomo-widget.break-mode .pomo-btn.primary { background: #10b981; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+            z-index: 11000; display: none; align-items: center; justify-content: center; animation: fadeIn 0.3s;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: var(--bg-surface); padding: 2rem; border-radius: var(--radius-xl);
+            max-width: 400px; width: 90%; text-align: center; border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Page Logic */
+        .page { display: none; padding-bottom: 80px; }
+        .page.active { display: block; }
+        
+        @media (max-width: 768px) {
+            .search-wrapper { 
+                position: fixed; top: calc(var(--header-h) + env(safe-area-inset-top)); left: 0; width: 100%; max-width: none; margin: 0; 
+                padding: 10px 1rem; background: var(--bg-glass-heavy); border-bottom: 1px solid var(--border); 
+                transform: translateY(-150%); opacity: 0; pointer-events: none; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+                z-index: 900; 
+            }
+            .search-wrapper.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+            .mobile-search-trigger { display: grid !important; }
+            .pomo-widget { left: 50%; right: auto; transform: translate(-50%, 150%); width: 90%; bottom: 20px; }
+            .pomo-widget.active { transform: translate(-50%, 0); }
+            .h-countdown-card { flex-direction: column; text-align: center; gap: 15px; margin: 0 1rem 2rem; }
+            .h-countdown-info { text-align: center; }
+            .h-timer-box { justify-content: center; width: 100%; }
+        }
+        .mobile-search-trigger { display: none; }
+    </style>
+</head>
+<body>
+    <div id="toastContainer" class="toast-container"></div>
+    <header>
+        <div class="container header-inner">
+            <div class="logo-section">
+                <div class="logo" onclick="Router.go('home')">
+                    <div class="logo-icon">چ</div>
+                    <span>📚 </span>
+                </div>
+                
+                <div id="onlineBadge" class="live-user-badge">
+                    <span class="pulse-dot"></span>
+                    <span id="onlineCountVal">0</span> متصل
+                </div>
+            </div>
+            
+            <div class="search-wrapper" id="searchBox">
+                <input type="text" class="search-input" id="globalSearch" placeholder="ابحث عن درس، مدرس، مادة...">
+                <i data-lucide="search" class="search-icon" size="18"></i>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem;">
+                <div class="btn-icon" id="installAppBtn" style="display: none;" onclick="PWA.install()">
+                    <i data-lucide="download" size="20"></i>
+                </div>
+
+                <div class="btn-icon mobile-search-trigger" onclick="document.getElementById('searchBox').classList.toggle('show')">
+                    <i data-lucide="search" size="20"></i>
+                </div>
+                <div class="btn-icon" id="themeBtn">
+                    <i data-lucide="moon" size="20"></i>
+                </div>
+                <div class="btn-icon" id="headerProfileBtn" onclick="Router.go('dashboard')">
+                    <i data-lucide="user" size="20"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="homePage" class="page active container">
+            <div style="margin: 3rem 0; text-align: center;" class="animate-enter">
+                <h1 style="font-family: var(--font-head); font-size: 2.2rem; margin-bottom: 0.5rem; background: var(--grad-26); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"> گـروب چاي وسادس...🚀</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">رحلتك نحو التفوق تبدأ من هنا</p>
+
+                <div class="h-countdown-card animate-enter delay-1">
+                    <div class="h-countdown-info">
+                        <h4><i data-lucide="hourglass" size="18"></i> نصف السنة</h4>
+                        <p id="h-day-name">باقي القليل، شد حيلك!</p>
+                    </div>
+                    <div class="h-timer-box" id="h-timer-display">
+                        <div class="h-timer-seg"><span class="h-timer-val" id="h-d">00</span><span class="h-timer-lbl">يوم</span></div>
+                        <div class="h-timer-seg"><span class="h-timer-val" id="h-h">00</span><span class="h-timer-lbl">ساعة</span></div>
+                        <div class="h-timer-seg"><span class="h-timer-val" id="h-m">00</span><span class="h-timer-lbl">دقيقة</span></div>
+                        <div class="h-timer-seg"><span class="h-timer-val" id="h-s">00</span><span class="h-timer-lbl">ثانية</span></div>
+                    </div>
+                </div>
+                </div>
+
+            <div class="grid-cards">
+                <div class="card animate-enter delay-1" onclick="Data.loadCat('year-2026')">
+                    <div class="card-bg bg-26"></div>
+                    <div class="card-content"><h3>دفعة 2026</h3><p>المنهج الحديث المتكامل</p></div>
+                </div>
+              
+            </div>
+        </div>
+
+        <div id="listPage" class="page container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 2rem 0 1.5rem;">
+                <h2 style="font-family: var(--font-head);">نخبة المدرسين</h2>
+                <button class="expand-btn" onclick="Router.go('home')">الرئيسية <i data-lucide="home" size="16"></i></button>
+            </div>
+            <div id="teachersList" style="padding-bottom: 2rem;"></div>
+        </div>
+
+        <div id="detailsPage" class="page container">
+            <div style="padding: 2rem 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <button class="expand-btn" onclick="Data.changeTeacher()">
+                        <i data-lucide="users" size="16"></i> تغيير المدرس
+                    </button>
+                </div>
+                <div class="list-item" style="cursor: default; margin-bottom: 2rem; border: none; background: transparent; padding: 0;">
+                    <img id="tImage" src="" class="avatar" style="width: 90px; height: 90px; border-radius: 20px; box-shadow: var(--shadow-lg);">
+                    <div>
+                        <h2 id="tName" style="font-family: var(--font-head); font-size: 1.8rem; margin-bottom: 5px;"></h2>
+                        <span id="tSub" class="subj-badge"></span>
+                    </div>
+                </div>
+                <div id="lessonsList"></div>
+            </div>
+        </div>
+
+        <div id="videoPage" class="page">
+            <div class="container" style="max-width: 1100px; padding-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                    <button class="expand-btn" onclick="Data.backToChapters()">
+                        <i data-lucide="list" size="16"></i> الفصول
+                    </button>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="expand-btn" onclick="Pomodoro.toggle()" style="border-color: var(--accent); color: var(--accent);">
+                            <i data-lucide="timer" size="16"></i> مؤقت الطماطة 🍅
+                        </button>
+                        <button class="expand-btn" onclick="Notes.toggle()">
+                            <i data-lucide="pen-tool" size="16"></i> ملاحظاتي
+                        </button>
+                        <button class="expand-btn" onclick="VideoPlayer.toggleMagicZoom()">
+                            <i data-lucide="maximize" size="16"></i> تكبير
+                        </button>
+                    </div>
+                </div>
+
+                <div id="videoWrapper" class="video-container-wrapper animate-enter">
+                    <div id="playerContainer" style="width: 100%; height: 100%;"></div>
+                    <div id="vLoader" style="position: absolute; inset: 0; background: black; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;">
+                        <div style="width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    </div>
+                </div>
+                
+                <div class="floating-exit-btn" style="display: none; position: fixed; top: 30px; left: 30px; z-index: 100000; background: rgba(0,0,0,0.5); width: 40px; height: 40px; border-radius: 50%; place-items: center; cursor: pointer; color: white; border: 1px solid rgba(255,255,255,0.2);" onclick="VideoPlayer.toggleMagicZoom()">
+                    <i data-lucide="x" size="24"></i>
+                </div>
+
+                <div id="notesArea" class="notes-area">
+                    <h3 style="margin-bottom: 10px; font-family: var(--font-head);">📝 ملاحظات على هذا الدرس</h3>
+                    <textarea id="lessonNoteInput" class="notes-input" placeholder="اكتب أهم النقاط هنا..."></textarea>
+                    <button class="expand-btn" style="background: var(--primary); color: white; width: 100%; justify-content: center;" onclick="Notes.save()">حفظ الملاحظة</button>
+                </div>
+
+                <div class="animate-enter delay-1" style="background: var(--bg-surface); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border); margin-top: 2rem; box-shadow: var(--shadow-sm);">
+                    <h2 id="vTitle" style="font-family: var(--font-head); color: var(--primary); margin-bottom: 0.8rem; font-size: 1.5rem;"></h2>
+                    <div style="display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+                        <i data-lucide="user" size="16"></i>
+                        <span id="vTeacherName"></span>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 1.5rem;">
+                    <p id="vDesc" style="line-height: 1.8; color: var(--text-main); font-size: 1rem;"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardPage" class="page container">
+            <div class="animate-enter" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 2.5rem; max-width: 500px; margin: 3rem auto; text-align: center; box-shadow: var(--shadow-lg);">
+                <div style="position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem;">
+                    <img id="userPic" src="https://placehold.co/150" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); box-shadow: var(--shadow-glow);">
+                    <div onclick="document.getElementById('fileInput').click()" style="position: absolute; bottom: 0; right: 0; background: var(--text-main); color: white; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 2px solid white;">
+                        <i data-lucide="camera" size="18"></i>
+                    </div>
+                    <input type="file" id="fileInput" hidden accept="image/*">
+                </div>
+                <h2 style="font-family: var(--font-head); margin-bottom: 0.5rem; font-size: 1.8rem;">الملف الشخصي</h2>
+                
+                <div style="text-align: right; margin: 2rem 0;">
+                    <label style="font-weight: 700; font-size: 0.95rem; display: block; margin-bottom: 8px; color: var(--primary);">حلمي المستقبلي 🎓</label>
+                    <input type="text" id="dreamInput" class="search-input" style="background: var(--bg-body); height: 50px;" placeholder="اكتب حلمك هنا...">
+                </div>
+                
+                <button class="expand-btn" style="width: 100%; justify-content: center; background: var(--primary); color: white; padding: 14px; margin-bottom: 2rem; font-size: 1rem;" onclick="Data.saveUser()">حفظ التعديلات</button>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div style="background: var(--bg-body); padding: 1.5rem; border-radius: var(--radius-md);">
+                        <div id="doneCount" style="font-size: 2rem; font-weight: 800; color: var(--primary);">0</div>
+                        <span style="font-size: 0.9rem; color: var(--text-muted);">محاضرة مكتملة</span>
+                    </div>
+                    <div style="background: var(--bg-body); padding: 1.5rem; border-radius: var(--radius-md);">
+                        <div id="favCount" style="font-size: 2rem; font-weight: 800; color: var(--accent);">0</div>
+                        <span style="font-size: 0.9rem; color: var(--text-muted);">في المفضلة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="telegramModal" class="modal-overlay">
+        <div class="modal-content animate-enter">
+            <div style="width: 70px; height: 70px; background: #e0f2fe; color: #229ED9; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 1.2rem; box-shadow: 0 10px 20px rgba(34, 158, 217, 0.2);">
+                <i data-lucide="send" size="32"></i>
+            </div>
+            <h2 style="font-family: var(--font-head); margin-bottom: 0.5rem; font-size: 1.6rem;">چاي وسادس 📚</h2>
+            <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;">
+                انضم لآلاف الطلاب المتفوقين في گروبنا الرسمي على تليجرام.
+            </p>
+            <a href="https://t.me/fllffop" target="_blank" class="expand-btn" style="justify-content: center; background: #229ED9; color: white; border: none; width: 100%; margin-bottom: 0.8rem;" onclick="Telegram.join()">
+                اشتراك الآن
+            </a>
+            <button class="expand-btn" style="justify-content: center; width: 100%; border: none; background: transparent; color: var(--text-muted);" onclick="Telegram.close()">لاحقاً</button>
+        </div>
+    </div>
+
+    <div id="pomoWidget" class="pomo-widget">
+        <div class="pomo-header">
+            <span class="pomo-title">مؤقت الدراسة 🍅</span>
+            <div class="pomo-close" onclick="Pomodoro.toggle()"><i data-lucide="x" size="20"></i></div>
+        </div>
+        <div class="pomo-timer-container">
+            <svg class="pomo-svg">
+                <circle cx="90" cy="90" r="70" class="pomo-circle-bg"></circle>
+                <circle cx="90" cy="90" r="70" class="pomo-circle-progress" id="pomoProgress"></circle>
+            </svg>
+            <div class="pomo-time-text">
+                <span id="pomoTime" class="pomo-time-display">25:00</span>
+                <span id="pomoStatus" class="pomo-status-text">وقت التركيز 🧠</span>
+            </div>
+        </div>
+        <div class="pomo-controls">
+            <button id="pomoActionBtn" class="pomo-btn primary" onclick="Pomodoro.action()">بلش دراسة</button>
+            <button class="pomo-btn secondary" onclick="Pomodoro.reset()">تصفير</button>
+        </div>
+        <div class="iraqi-tip" id="pomoTip">نظام الـ 25 دقيقة: ركز حيل وانسى الموبايل.. هيج عقلك يصير فول! 🔥</div>
+    </div>
+
+    <script>
+        // --- 1. PWA Install Logic ---
+        const PWA = {
+            deferredPrompt: null,
+            init() {
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    const btn = document.getElementById('installAppBtn');
+                    btn.style.display = 'grid';
+                    btn.classList.add('install-highlight');
+                });
+            },
+            async install() {
+                if (this.deferredPrompt) {
+                    this.deferredPrompt.prompt();
+                    const { outcome } = await this.deferredPrompt.userChoice;
+                    if(outcome === 'accepted') {
+                        document.getElementById('installAppBtn').style.display = 'none';
+                    }
+                    this.deferredPrompt = null;
+                } else {
+                    Toast.show('لتثبيت التطبيق على آيفون: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية"', 'alert-circle');
+                }
+            }
+        };
+        PWA.init();
+
+        // --- 2. Notification ---
+        const Toast = {
+            show(msg, type = 'success') {
+                const con = document.getElementById('toastContainer');
+                const el = document.createElement('div');
+                el.className = `toast ${type}`;
+                el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" size="20"></i><span style="font-weight:600; font-size:0.95rem;">${msg}</span>`;
+                con.appendChild(el);
+                lucide.createIcons();
+                setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-20px)'; setTimeout(() => el.remove(), 300); }, 3000);
+            }
+        };
+
+        // --- 3. Theme ---
+        const Theme = {
+            init() {
+                const t = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-theme', t);
+                this.icon(t);
+                lucide.createIcons();
+            },
+            toggle() {
+                const c = document.documentElement.getAttribute('data-theme');
+                const n = c === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', n);
+                localStorage.setItem('theme', n);
+                this.icon(n);
+            },
+            icon(t) {
+                document.querySelector('#themeBtn i').setAttribute('data-lucide', t === 'dark' ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+        };
+        document.getElementById('themeBtn').onclick = () => Theme.toggle();
+        Theme.init();
+
+        // --- 4. Router ---
+        const Router = {
+            go(page, push = true, state = {}) {
+                if (page !== 'video') VideoPlayer.destroy();
+                if(document.activeElement) document.activeElement.blur();
+                document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+                const target = document.getElementById(page + 'Page');
+                if(target) { target.classList.add('active'); setTimeout(() => target.style.display = 'block', 10); }
+                window.scrollTo({top: 0, behavior: 'smooth'});
+                if(page === 'dashboard') Data.loadUser();
+                if(push) window.history.pushState({ page, state }, '', `#${page}`);
+                lucide.createIcons();
+            },
+            back() {
+                if (window.history.state && window.history.state.page !== 'home') window.history.back(); else this.go('home');
+            },
+            handlePop(e) {
+                VideoPlayer.destroy();
+                if (e.state) {
+                    const { page, state } = e.state;
+                    if(page === 'list') { if(!state || !state.key) { Router.go('home', false); return; } Data.renderList(state.key, false); }
+                    else if(page === 'details') { if(!state || !state.tid) { Router.go('home', false); return; } Data.renderDetails(state.tid, false); }
+                    else Router.go(page, false);
+                } else Router.go('home', false);
+            }
+        };
+        window.onpopstate = Router.handlePop;
+
+        // --- 5. Data (Browser Local Storage Only - No Cloud) ---
+        const Data = {
+            teachers: [],
+            currT: null,
+            currentCategory: null, 
+            done: JSON.parse(localStorage.getItem('edison_done')) || {},
+            favorites: JSON.parse(localStorage.getItem('edison_fav')) || {},
+            user: JSON.parse(localStorage.getItem('userData')) || { pic: '', dream: '' },
+            openedChapterIndex: null, 
+            activeLessonUrl: null,
+            urls: {
+                "year-2026": "https://edson.my/data2.json",
+                "year-2025": "https://edson.my/data.json",
+                "distinguished": "https://edson.my/ff.json",
+                "literary": "https://edson.my/mm.json"
+            },
+            
+            // New Helper: Get Color Class based on Subject Name
+            getSubjectClass(subjectName) {
+                if(!subjectName) return 'subj-def';
+                const s = subjectName.trim();
+                if(s.includes('رياضيات')) return 'subj-math';
+                if(s.includes('احياء') || s.includes('أحياء')) return 'subj-bio';
+                if(s.includes('كيمياء')) return 'subj-chem';
+                if(s.includes('فيزياء')) return 'subj-phy';
+                if(s.includes('انكليزي') || s.includes('إنجليزي') || s.includes('عربي')) return 'subj-lang';
+                return 'subj-def';
+            },
+
+            loadCat(key) {
+                this.currentCategory = key;
+                Router.go('list', true, { key });
+                const listEl = document.getElementById('teachersList');
+                listEl.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--text-muted);">جاري تحميل البيانات...</div>';
+                fetch(this.urls[key]).then(r=>r.json()).then(d => { this.teachers = d.teachers; this.renderList(key, false); }).catch(()=>{ listEl.innerHTML = '<div style="text-align:center; color:red;">فشل الاتصال، تأكد من الإنترنت ⚠️</div>'; });
+            },
+            changeTeacher() {
+                if (this.currentCategory) {
+                    this.renderList(this.currentCategory, false);
+                    Router.go('list', false, { key: this.currentCategory });
+                } else {
+                    Router.go('home');
+                }
+            },
+            renderList(key, nav = true) {
+                const c = document.getElementById('teachersList'); c.innerHTML = '';
+                if(!this.teachers || this.teachers.length === 0) return;
+                this.teachers.forEach((t, i) => {
+                    const el = document.createElement('div');
+                    el.className = `list-item animate-enter delay-${(i%3)+1}`;
+                    el.onclick = () => { this.currT = t; this.openedChapterIndex = null; this.renderDetails(t.id); };
+                    
+                    // Logic to add color badge
+                    const badgeClass = this.getSubjectClass(t.subject);
+                    
+                    el.innerHTML = `<img class="avatar" src="${t.image}" onerror="this.src='https://placehold.co/50'"><div style="flex:1"><h3 style="font-size:1.1rem; margin-bottom:6px; font-weight:700;">${t.name}</h3><span class="subj-badge ${badgeClass}">${t.subject}</span></div><div style="background:var(--bg-body); width:32px; height:32px; border-radius:50%; display:grid; place-items:center;"><i data-lucide="chevron-left" size="18" style="color:var(--text-muted)"></i></div>`;
+                    c.appendChild(el);
+                });
+                lucide.createIcons();
+                if(nav) Router.go('list', true, { key });
+            },
+            renderDetails(id, nav = true) {
+                const t = this.currT || this.teachers.find(x => x.id === id);
+                if(!t) { Router.go('home'); return; }
+                this.currT = t;
+                document.getElementById('tName').innerText = t.name;
+                
+                // Update Badge in Details Page too
+                const badgeEl = document.getElementById('tSub');
+                badgeEl.innerText = t.subject;
+                badgeEl.className = `subj-badge ${this.getSubjectClass(t.subject)}`;
+
+                document.getElementById('tImage').src = t.image;
+                const c = document.getElementById('lessonsList'); c.innerHTML = '';
+                t.classes.forEach((cls, i) => {
+                    const wrap = document.createElement('div');
+                    const isOpen = this.openedChapterIndex === i;
+                    wrap.className = `accordion animate-enter delay-${(i%3)+1} ${isOpen ? 'open' : ''}`;
+                    const lessons = cls.lectures.map(l => {
+                        const isDone = this.done[l.url]; const isFav = this.favorites[l.url]; const isActive = this.activeLessonUrl === l.url; 
+                        
+                        return `
+                        <div class="lesson-row ${isDone ? 'completed' : ''} ${isActive ? 'active-playing' : ''}">
+                            <div style="flex:1; cursor:pointer;" onclick="Data.playLecture('${l.url}','${l.title}','${l.description}')">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div class="play-icon-box" style="width:34px; height:34px; background:var(--bg-body); color:${isActive? 'var(--primary)' : 'var(--text-muted)'}; border-radius:10px; display:grid; place-items:center; transition:0.3s;">
+                                        <i data-lucide="${isActive ? 'bar-chart-2' : 'play'}" size="16" fill="${isActive ? 'none' : 'currentColor'}"></i>
+                                    </div>
+                                    <span class="lesson-name" style="font-weight:600; font-size:0.95rem;">${l.title}</span>
+                                </div>
+                            </div>
+                            <div class="row-actions">
+                                <div class="action-btn-mini fav ${isFav ? 'active' : ''}" onclick="Data.toggleFav('${l.url}', this)">
+                                    <i data-lucide="heart" size="16"></i>
+                                </div>
+                                
+                                <div class="modern-checkbox ${isDone ? 'active' : ''}" onclick="Data.toggleDone('${l.url}')">
+                                    <i data-lucide="check" size="18" style="stroke-width: 3px;"></i>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                    wrap.innerHTML = `<div class="accordion-head" onclick="Data.toggleAccordion(${i})"><span>${cls.name}</span><i data-lucide="chevron-down" size="18" class="accordion-icon"></i></div><div class="accordion-body"><div class="accordion-inner">${lessons}</div></div>`;
+                    c.appendChild(wrap);
+                });
+                lucide.createIcons();
+                if(nav) Router.go('details', true, { tid: id });
+            },
+            toggleAccordion(index) { this.openedChapterIndex = (this.openedChapterIndex === index) ? null : index; this.renderDetails(this.currT.id, false); },
+            playLecture(url, title, desc) { this.activeLessonUrl = url; VideoPlayer.init(url, title, desc); },
+            
+            toggleDone(url) {
+                if(this.done[url]) delete this.done[url]; else this.done[url] = true;
+                localStorage.setItem('edison_done', JSON.stringify(this.done));
+                this.renderDetails(this.currT.id, false); 
+                if(this.done[url]) Toast.show('عاشت ايدك! كملت المحاضرة 💪');
+            },
+            toggleFav(url, el) {
+                if(this.favorites[url]) delete this.favorites[url]; else this.favorites[url] = true;
+                localStorage.setItem('edison_fav', JSON.stringify(this.favorites));
+                this.renderDetails(this.currT.id, false);
+                if(this.favorites[url]) Toast.show('تمت الإضافة للمفضلة ❤️');
+            },
+            saveUser() {
+                this.user.dream = document.getElementById('dreamInput').value;
+                localStorage.setItem('userData', JSON.stringify(this.user));
+                this.updateHeaderProfile();
+                Toast.show('تم حفظ ملفك الشخصي بنجاح 🌟');
+            },
+            loadUser() {
+                document.getElementById('dreamInput').value = this.user.dream || '';
+                if(this.user.pic) document.getElementById('userPic').src = this.user.pic;
+                document.getElementById('doneCount').innerText = Object.keys(this.done).length;
+                document.getElementById('favCount').innerText = Object.keys(this.favorites).length;
+            },
+            updateHeaderProfile() {
+                const btn = document.getElementById('headerProfileBtn');
+                if (this.user.pic) { btn.innerHTML = `<img src="${this.user.pic}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;">`; btn.style.padding = '0'; btn.style.border = '2px solid var(--primary)'; } 
+                else { btn.innerHTML = `<i data-lucide="user" size="20"></i>`; btn.style.padding = ''; btn.style.border = ''; lucide.createIcons(); }
+            },
+            backToChapters() {
+                VideoPlayer.destroy();
+                if(this.currT) {
+                    this.renderDetails(this.currT.id, false); 
+                    Router.go('details', false, { tid: this.currT.id }); 
+                } else {
+                    Router.go('home');
+                }
+            },
+            search(q) {
+                if(!document.getElementById('listPage').classList.contains('active')) return;
+                const c = document.getElementById('teachersList'); c.innerHTML = '';
+                this.teachers.filter(t => t.name.includes(q) || t.subject.includes(q)).forEach(t => {
+                   const el = document.createElement('div'); el.className = 'list-item animate-enter';
+                   el.onclick = () => { this.currT = t; this.openedChapterIndex = null; this.renderDetails(t.id); };
+                   
+                   const badgeClass = this.getSubjectClass(t.subject);
+
+                   el.innerHTML = `<img class="avatar" src="${t.image}"><div style="flex:1"><h3>${t.name}</h3><span class="subj-badge ${badgeClass}">${t.subject}</span></div>`;
+                   c.appendChild(el);
+                });
+            }
+        };
+
+        // --- 6. Notes ---
+        const Notes = {
+            currentUrl: null,
+            toggle() {
+                const area = document.getElementById('notesArea'); area.classList.toggle('visible');
+                if(area.classList.contains('visible')) {
+                    this.currentUrl = Data.activeLessonUrl;
+                    const saved = localStorage.getItem('note_' + this.currentUrl);
+                    document.getElementById('lessonNoteInput').value = saved || '';
+                }
+            },
+            save() {
+                const val = document.getElementById('lessonNoteInput').value;
+                if(this.currentUrl) { localStorage.setItem('note_' + this.currentUrl, val); Toast.show('تم حفظ ملاحظاتك بأمان 📝'); document.getElementById('notesArea').classList.remove('visible'); }
+            }
+        };
+
+        // --- 7. Pomodoro ---
+        const Pomodoro = {
+            timeLeft: 25 * 60, initialTime: 25 * 60, interval: null, isRunning: false, mode: 'focus',
+            toggle() { document.getElementById('pomoWidget').classList.toggle('active'); },
+            updateDisplay() {
+                const m = Math.floor(this.timeLeft / 60).toString().padStart(2, '0');
+                const s = (this.timeLeft % 60).toString().padStart(2, '0');
+                document.getElementById('pomoTime').innerText = `${m}:${s}`;
+                const total = this.initialTime;
+                const progress = ((total - this.timeLeft) / total) * 440;
+                document.getElementById('pomoProgress').style.strokeDashoffset = progress;
+            },
+            action() {
+                const btn = document.getElementById('pomoActionBtn');
+                if(this.isRunning) { this.pause(); btn.innerText = "كمل يا بطل 💪"; } else { this.start(); btn.innerText = "توقيف مؤقت ⏸"; }
+            },
+            start() {
+                if(this.isRunning) return;
+                if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+                
+                this.isRunning = true;
+                this.interval = setInterval(() => {
+                    if(this.timeLeft > 0) { this.timeLeft--; this.updateDisplay(); } else { this.complete(); }
+                }, 1000);
+            },
+            pause() { this.isRunning = false; clearInterval(this.interval); },
+            reset() { this.pause(); this.timeLeft = this.initialTime; this.updateDisplay(); document.getElementById('pomoActionBtn').innerText = "بلش دراسة"; },
+            playAlarm() {
+                try {
+                    const ctx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                    const playBeep = (time) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.type = 'square'; osc.frequency.value = 880; osc.start(time); osc.stop(time + 0.15);
+                    };
+                    const now = ctx.currentTime;
+                    playBeep(now); playBeep(now + 0.3); playBeep(now + 0.6); playBeep(now + 0.9);
+                } catch(e) { console.error("Alarm error", e); }
+            },
+            complete() {
+                this.pause();
+                this.playAlarm();
+                Toast.show(this.mode === 'focus' ? 'عاشت ايدك! كملت الوقت 🍅' : 'خلصت الاستراحة، ارجع للدرس 🚀');
+                if(this.mode === 'focus') {
+                    this.mode = 'break'; this.timeLeft = 5 * 60; this.initialTime = 5 * 60;
+                    document.getElementById('pomoWidget').classList.add('break-mode');
+                    document.getElementById('pomoStatus').innerText = "استراحة المحارب ☕";
+                    document.getElementById('pomoTip').innerText = "قوم حرك جسمك شوية، اشرب مي، وارجع فريش! 💧";
+                    document.getElementById('pomoActionBtn').innerText = "ابدأ الاستراحة";
+                } else {
+                    this.mode = 'focus'; this.timeLeft = 25 * 60; this.initialTime = 25 * 60;
+                    document.getElementById('pomoWidget').classList.remove('break-mode');
+                    document.getElementById('pomoStatus').innerText = "وقت التركيز 🧠";
+                    document.getElementById('pomoTip').innerText = "نظام الـ 25 دقيقة: ركز حيل وانسى الموبايل.. هيج عقلك يصير فول! 🔥";
+                    document.getElementById('pomoActionBtn').innerText = "بلش دراسة";
+                }
+                this.updateDisplay();
+            }
+        };
+
+        // --- 8. Video Player ---
+        const VideoPlayer = {
+            player: null, hls: null,
+            destroy() { 
+                try { if(this.player){ this.player.stop(); this.player.destroy(); this.player=null; } if(this.hls){ this.hls.destroy(); this.hls=null; } } catch(e) {}
+                document.getElementById('playerContainer').innerHTML=''; 
+                document.getElementById('videoWrapper').classList.remove('expanded-mode');
+                document.querySelector('.floating-exit-btn').style.display = 'none';
+                document.getElementById('notesArea').classList.remove('visible');
+            },
+            toggleMagicZoom() {
+                const wrapper = document.getElementById('videoWrapper');
+                const isExp = wrapper.classList.toggle('expanded-mode');
+                document.querySelector('.floating-exit-btn').style.display = isExp ? 'grid' : 'none';
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 300);
+            },
+            init(url, title, desc) {
+                this.destroy(); 
+                Router.go('video');
+                document.getElementById('vTitle').innerText = title; 
+                document.getElementById('vDesc').innerText = desc || 'مشاهدة ممتعة ومفيدة...';
+                document.getElementById('vTeacherName').innerText = Data.currT ? Data.currT.name : '';
+                document.getElementById("vLoader").style.display = 'flex';
+                
+                if (url.includes("vdocipher.com")) {
+                    document.getElementById("playerContainer").innerHTML = `<div style="position:absolute; inset:0;"><iframe src="${url}" allowfullscreen allow="encrypted-media" style="width:100%; height:100%; border:0;" onload="document.getElementById('vLoader').style.display='none'"></iframe></div>`;
+                    return;
+                }
+
+                let u = url; let hls = u.endsWith(".m3u8"); let proxy = true;
+                if(u.includes("heroku") && u.endsWith(".mp4")) { proxy=false; hls=false; }
+                else if(u.includes("iframe")) { this.iframe(u); return; }
+                else { proxy = !["https://9bf9f797be0a4677a8-akamai-cdn.com"].some(d => u.startsWith(d)); }
+                
+                const src = proxy && hls ? `https://uyyu-d39he.bunny.run/?videoUrl=${encodeURIComponent(u)}&referer=https://abwaab.com` : u;
+                document.getElementById("playerContainer").innerHTML = `<video id="player" playsinline controls style="width:100%; height:100%;"></video>`;
+                
+                const onReady = () => { document.getElementById("vLoader").style.display = 'none'; };
+                
+                this.player = new Plyr("#player", { 
+                    controls: ['rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'settings', 'fullscreen'],
+                    seekTime: 10,
+                    speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+                    fullscreen: { enabled: true, fallback: true, iosNative: false }
+                });
+                this.player.on('ready', onReady);
+                
+                if(hls && Hls.isSupported()) {
+                    this.hls = new Hls(); this.hls.attachMedia(document.getElementById("player")); this.hls.loadSource(src);
+                    this.hls.on(Hls.Events.MANIFEST_PARSED, (e, d)=> { onReady(); this.player.play().catch(e=>console.log('Autoplay blocked:', e)); });
+                } else {
+                    this.player.source={type:"video",sources:[{src, type:hls?"application/x-mpegURL":"video/mp4"}]};
+                    this.player.play().catch(e=>console.log('Autoplay blocked:', e));
+                    onReady();
+                }
+            },
+            iframe(u) {
+                document.getElementById("vLoader").style.display='flex';
+                document.getElementById("playerContainer").innerHTML = `<div style="position:absolute; inset:0;"><iframe src="https://uyypoiugyt-jhdh6.bunny.run/embed/${btoa(u)}" allowfullscreen style="width:100%; height:100%; border:0;" onload="document.getElementById('vLoader').style.display='none'"></iframe></div>`;
+            }
+        };
+
+        // --- 9. NEW Countdown Logic (Hamid's Logic) ---
+        const Countdown = {
+            targetDate: null,
+            init() {
+                // Logic: Find the next occurrence of Jan 20
+                const now = new Date();
+                let targetYear = now.getFullYear();
+                
+                // If we are past Jan 20 this year, target next year
+                if (now.getMonth() > 0 || (now.getMonth() === 0 && now.getDate() >= 20)) {
+                    targetYear += 1;
+                }
+                
+                this.targetDate = new Date(targetYear, 0, 20); // Month is 0-indexed (0 = Jan)
+                
+                // Update day name
+                document.getElementById('h-day-name').innerText = now.toLocaleDateString('ar-IQ', { weekday: 'long' });
+                
+                this.update();
+                setInterval(() => this.update(), 1000);
+            },
+            update() {
+                const now = new Date().getTime();
+                const distance = this.targetDate.getTime() - now;
+
+                if (distance < 0) {
+                    document.getElementById('h-timer-display').innerHTML = '<span style="font-weight:bold; font-size:1rem;">بالتوفيق بالامتحانات! 🎉</span>';
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('h-d').innerText = days < 10 ? '0'+days : days;
+                document.getElementById('h-h').innerText = hours < 10 ? '0'+hours : hours;
+                document.getElementById('h-m').innerText = minutes < 10 ? '0'+minutes : minutes;
+                document.getElementById('h-s').innerText = seconds < 10 ? '0'+seconds : seconds;
+            }
+        };
+        Countdown.init();
+
+        // --- 10. NEW Online User System (Frontend Side) ---
+        const OnlineSystem = {
+            // !important: Change this URL to your real server URL when deploying
+            apiBase: 'http://localhost:3000/api', 
+            
+            init() {
+                this.ping();
+                this.fetchCount();
+                
+                // Keep telling server I am here every 30s
+                setInterval(() => this.ping(), 30000);
+                
+                // Update the count on screen every 30s
+                setInterval(() => this.fetchCount(), 30000);
+            },
+            
+            ping() {
+                // Send "I am here" signal
+                fetch(`${this.apiBase}/ping`).catch(e => console.log('Offline mode (Ping failed)'));
+            },
+            
+            async fetchCount() {
+                try {
+                    const res = await fetch(`${this.apiBase}/online-count`);
+                    if(res.ok) {
+                        const data = await res.json();
+                        const count = data.online_now || 0;
+                        
+                        document.getElementById('onlineCountVal').innerText = count;
+                        
+                        // Show badge only if we have a successful connection
+                        document.getElementById('onlineBadge').classList.add('visible');
+                    }
+                } catch(e) {
+                    console.log('Offline mode (Count failed)');
+                    // Optional: Hide badge if offline
+                    // document.getElementById('onlineBadge').classList.remove('visible');
+                }
+            }
+        };
+        // Start the system
+        OnlineSystem.init();
+
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`;
+        document.head.appendChild(style);
+
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            if(f) { const r = new FileReader(); r.onload = (ev) => { Data.user.pic = ev.target.result; document.getElementById('userPic').src = ev.target.result; }; r.readAsDataURL(f); }
+        });
+        document.getElementById('globalSearch').addEventListener('input', (e) => Data.search(e.target.value));
+
+        if(!window.location.hash) window.history.replaceState({page:'home'}, '', '#home');
+        Data.updateHeaderProfile();
+        
+        // Telegram - Zero Delay
+        const Telegram = {
+            check() { if (!localStorage.getItem('telegramJoined')) { document.getElementById('telegramModal').classList.add('active'); } },
+            close() { document.getElementById('telegramModal').classList.remove('active'); },
+            join() { localStorage.setItem('telegramJoined', 'true'); this.close(); Toast.show('شكراً لانضمامك لعائلتنا! 🚀'); }
+        };
+        Telegram.check();
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"48e3d6425b734ec7820ab265b4ec0e36","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
